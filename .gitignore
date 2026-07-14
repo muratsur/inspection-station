@@ -1,0 +1,32 @@
+# Unreal Engine generated folders
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+
+# Generated IDE files
+*.sln
+*.VC.db
+*.VC.opendb
+
+# Per-user Unreal Editor state
+Config/DefaultEditorPerProjectUserSettings.ini
+
+# Local operating-system files
+.DS_Store
+Thumbs.db
+
+# Keep the recovery repository small and independent of Git LFS. Track the
+# original game, player/input, and lightweight prototyping assets; restore all
+# other template and Marketplace content from its original Unreal/Epic/Fab
+# source after cloning.
+/Content/*
+!/Content/InspectionStation/
+!/Content/InspectionStation/**
+!/Content/FirstPerson/
+!/Content/FirstPerson/**
+!/Content/Input/
+!/Content/Input/**
+!/Content/LevelPrototyping/
+!/Content/LevelPrototyping/**

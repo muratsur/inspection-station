@@ -1,0 +1,16 @@
+# Unreal assets and source media are binary and must not be merged as text.
+*.uasset binary
+*.umap binary
+*.fbx binary
+*.obj binary
+*.blend binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.tga binary
+*.exr binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.mp4 binary
+*.mov binary
