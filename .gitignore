@@ -30,3 +30,12 @@ Thumbs.db
 !/Content/Input/**
 !/Content/LevelPrototyping/
 !/Content/LevelPrototyping/**
+
+# Duplicate nested UE project (18GB, contains the dormant InspectionStationFixes
+# plugin). Quarantined - the live project is this folder's own .uproject.
+/InspectionStation/
+
+# Local-only working files
+/Marketing/
+/*.png
+MORNING_REPORT.md
