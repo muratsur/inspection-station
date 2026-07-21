@@ -1,39 +1,46 @@
+# Unreal Engine generated folders
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
 
+# Generated IDE files
+*.sln
+*.VC.db
+*.VC.opendb
+
+# Per-user Unreal Editor state
+Config/DefaultEditorPerProjectUserSettings.ini
+
+# Local operating-system files
+.DS_Store
+Thumbs.db
+
+# Keep the recovery repository small and independent of Git LFS. Track the
+# original game, player/input, and lightweight prototyping assets; restore all
+# other template and Marketplace content from its original Unreal/Epic/Fab
+# source after cloning.
+/Content/*
+!/Content/InspectionStation/
+!/Content/InspectionStation/**
 !/Content/FirstPerson/
 !/Content/FirstPerson/**
 !/Content/Input/
 !/Content/Input/**
-!/Content/InspectionStation/
-!/Content/InspectionStation/**
 !/Content/LevelPrototyping/
 !/Content/LevelPrototyping/**
+
 # Duplicate nested UE project (18GB, contains the dormant InspectionStationFixes
-# Generated IDE files
-# Keep the recovery repository small and independent of Git LFS. Track the
-# Local operating-system files
-# Local-only working files
-# Per-user Unreal Editor state
-# Unreal Engine generated folders
-# original game, player/input, and lightweight prototyping assets; restore all
-# other template and Marketplace content from its original Unreal/Epic/Fab
 # plugin). Quarantined - the live project is this folder's own .uproject.
-# source after cloning.
-*.VC.db
-*.VC.opendb
-*.sln
-.DS_Store
-.vs/
-/*.png
-/Content/*
 /InspectionStation/
+
+# Local-only working files
 /Marketing/
-Binaries/
-Build/
-Config/DefaultEditorPerProjectUserSettings.ini
-DerivedDataCache/
-Intermediate/
+/*.png
 MORNING_REPORT.md
 Packaged/
-Saved/
-Thumbs.db
+Build/
+
+# Packaging logs
 build_log*.txt
