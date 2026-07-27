@@ -44,3 +44,4 @@ Build/
 
 # Packaging logs
 build_log*.txt
+_refs/
