@@ -20,7 +20,7 @@ import unreal as u
 from editor_toolset.toolsets.blueprint import BlueprintTools as B
 
 sys.path.insert(0, str(Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())) / "Scripts"))
-from underbody_checks import PREFIXES, verify
+from underbody_checks import GARAGE, PREFIXES, verify
 
 CAR = "/Game/InspectionStation/Blueprints/BP_InspectableCar"
 GROUP = "UnderbodyDetail"
@@ -46,8 +46,8 @@ def ensure(name, parent, cls, loc=(0, 0, 0)):
 
 steel = u.load_asset("/Game/InspectionStation/Compartment/M_BrushedFastener")
 rubber = u.load_asset("/Game/InspectionStation/Compartment/M_CargoLiner")
-CUBE = u.load_asset("/Game/LevelPrototyping/Meshes/SM_Cube")
-CYL = u.load_asset("/Game/LevelPrototyping/Meshes/SM_Cylinder")
+CUBE = u.load_asset("/Engine/BasicShapes/Cube")
+CYL = u.load_asset("/Engine/BasicShapes/Cylinder")
 
 # CarMesh already carries the car's -90 yaw (the car's length runs along world Y), so the parts are
 # authored directly in mesh space: +X forward, +Y across, Z up. Any extra yaw here skews them.
@@ -198,5 +198,7 @@ print("CAR_UNDERBODY_BUILT components=%d" % len(handles))
 # A rebuild is only finished once both underbody checks agree: shell clipping against both
 # variants and the part-to-part overlap audit against the baseline. Either one alone can miss a
 # part move that the other catches.
+# The placed car was loaded before this rebuild and still holds the old parts; measure a fresh one.
+u.get_editor_subsystem(u.LevelEditorSubsystem).load_level(GARAGE)
 assert verify(), "underbody checks failed after rebuild"
 print("CAR_UNDERBODY_VERIFIED components=%d" % len(handles))

@@ -50,9 +50,13 @@ def ensure_garage_level():
 
 
 def parts_under(car):
-    return {comp.get_name(): comp for comp in car.get_components_by_class(u.StaticMeshComponent)
-            if comp.get_name().startswith(PREFIXES)
-            and comp.get_editor_property("static_mesh")}  # geometry-free leftovers are graph anchors, not parts
+    parts = {comp.get_name(): comp for comp in car.get_components_by_class(u.StaticMeshComponent)
+             if comp.get_name().startswith(PREFIXES)
+             and comp.get_editor_property("static_mesh")}  # geometry-free leftovers are graph anchors, not parts
+    # Every measurement below takes the component location as the centre of the geometry.
+    off = sorted(n for n, c in parts.items() if c.static_mesh.get_bounds().origin.length() > 0.1)
+    assert not off, "off-centre mesh pivot, boxes would be wrong: %s" % off
+    return parts
 
 
 def mesh_from_asset(asset):
