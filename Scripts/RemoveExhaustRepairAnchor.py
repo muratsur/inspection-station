@@ -1,8 +1,8 @@
 """One-shot removal of the ExhaustRepair anchor from BP_InspectableCar.
 
 Run this only after the four graph nodes listed in EXHAUST-REPAIR-REMOVAL.md have been rewired: it
-re-parents the twelve exhaust-repair props to the anchor's parent (CarMesh, so nothing shifts - the
-anchor sits at identity), deletes the anchor, asserts it is really gone, and saves only if the
+re-parents the exhaust-repair props to the anchor's parent (CarMesh; it refuses to start unless the
+anchor sits at identity, because anything else would move them), deletes the anchor, asserts it is really gone, and saves only if the
 blueprint compiles clean. Prints REPAIR_* markers.
 
 Idempotent: with the anchor already gone it reports REPAIR_ALREADY_GONE and changes nothing.
@@ -49,6 +49,11 @@ if ANCHOR not in handles:
     sys.exit(0)
 
 mine = lib.get_data(handles[ANCHOR])
+place = lib.get_object(mine)
+if place.relative_location.length() > 0.1 or abs(place.relative_rotation.yaw) > 0.1:
+    print("REPAIR_ABORT anchor is placed at %s: re-parenting would move the exhaust case" % place.relative_location)
+    u.SystemLibrary.quit_editor()
+    sys.exit(1)
 up = lib.get_parent_handle(mine)
 new_parent = str(lib.get_variable_name(lib.get_data(up)))
 print("REPAIR_ANCHOR parent=%s" % new_parent)

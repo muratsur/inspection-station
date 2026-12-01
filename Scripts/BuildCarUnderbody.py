@@ -20,16 +20,16 @@ import unreal as u
 from editor_toolset.toolsets.blueprint import BlueprintTools as B
 
 sys.path.insert(0, str(Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())) / "Scripts"))
-from underbody_checks import GARAGE, PREFIXES, verify
+from underbody_checks import GARAGE, GROUP, PREFIXES, verify
 
 CAR = "/Game/InspectionStation/Blueprints/BP_InspectableCar"
-GROUP = "UnderbodyDetail"
 
 car = u.load_asset(CAR)
 sub = u.get_engine_subsystem(u.SubobjectDataSubsystem)
 lib = u.SubobjectDataBlueprintFunctionLibrary
 handles = {str(lib.get_variable_name(lib.get_data(h))): h
            for h in sub.k2_gather_subobject_data_for_blueprint(car)}
+assert "RealUnderbody" not in handles, "superseded: the car has a real underside now (BuildRealUnderbody.py)"
 
 
 def ensure(name, parent, cls, loc=(0, 0, 0)):
@@ -167,13 +167,10 @@ for index, (x, y) in enumerate(((-125, -58), (-125, 58), (125, -58), (125, 58)))
 for index, (x, y) in enumerate(((-135, -48), (130, -48), (-135, 48), (130, 48))):
     part(f"UnderbodyBolt{index}", (x, y, 22), (4, 4, 3), steel, "Cylinder")
 
-# Parts from earlier layouts are left behind by `ensure`, and are deleted here. ExhaustRepair is the
-# exception: four graph nodes still read it (see EXHAUST-REPAIR-REMOVAL.md), and it is the parent of
-# the twelve exhaust-repair props, so its removal is a separate one-shot job:
-# Scripts/RemoveExhaustRepairAnchor.py. Nothing else in this list has children.
-RETAINED = ("ExhaustRepair",)
-legacy = [name for name in handles if name not in WANTED and str(name).startswith(PREFIXES)]
-doomed = sorted(set(legacy) - set(RETAINED))
+# Parts from earlier layouts are left behind by `ensure`, and are deleted here. Only from this group:
+# going by name alone deleted the pipe of the exhaust case (BuildUnderbodyCase.py), which is not ours.
+doomed = sorted(name for name, h in handles.items() if name not in WANTED and name.startswith(PREFIXES)
+                and str(lib.get_variable_name(lib.get_data(lib.get_parent_handle(lib.get_data(h))))) == GROUP)
 ctx = sub.k2_gather_subobject_data_for_blueprint(car)[0]
 deleted = []
 for name in doomed:

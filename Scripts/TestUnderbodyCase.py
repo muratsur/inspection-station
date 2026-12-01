@@ -59,6 +59,14 @@ def tick(dt):
         elif stage==1:
             assert p('UnderbodyCase') and parts['ExhaustRepair'].is_visible()
             assert parts['WrappedPacket'].is_visible()==bad and not parts['BoxMesh'].is_visible()
+            # The case is only believable on the real exhaust; it once sat at the car's centre unnoticed.
+            assert parts['RealUnderbody'].static_mesh.get_name()=='SM_Underbody_SUV02',parts['RealUnderbody'].static_mesh
+            assert c.get_component_by_class(u.PoseableMeshComponent).get_skinned_asset().get_name()=='SK_SUV02_Open'
+            muffler=parts['CarMesh'].get_world_transform().transform_location(u.Vector(-78,25,28))
+            off=(parts['WrappedPacket'].get_world_location()-muffler).length()
+            assert off<40,('case is off the exhaust',off)
+            driver=c.get_component_by_class(u.SkeletalMeshComponent)
+            assert driver.is_bone_hidden_by_name('LeftFoot') and driver.is_bone_hidden_by_name('RightFoot'),'feet through the floor'
             ask(2)
             assert 'welded' in p('DriverReply'),p('DriverReply')
             ask(3)

@@ -15,6 +15,7 @@ import unreal as u
 VEHICLES = "/Game/Tire_Repair_Shop/Meshes/Vehicles"
 VARIANTS = [(1, "SK_SUV01_Rigged", "SM_SUV01_Main"), (2, "SK_SUV02_Rigged", "SM_SUV02_Main")]
 GARAGE = "/Game/InspectionStation/Maps/Lvl_Garage"
+GROUP = "UnderbodyDetail"  # the chassis is what hangs under this; a name alone does not make a part ours
 PREFIXES = ("FrameRail", "RailFlange", "CrossMember", "CrossGusset", "FloorPan", "FloorRib",
             "TransmissionTunnel", "SeatTub", "FuelTank", "TankStrap", "FillerNeck", "DriveShaft",
             "DiffHousing", "DiffCover", "RearAxle", "HalfShaft", "TrailingArm", "SpringSeat",
@@ -51,7 +52,7 @@ def ensure_garage_level():
 
 def parts_under(car):
     parts = {comp.get_name(): comp for comp in car.get_components_by_class(u.StaticMeshComponent)
-             if comp.get_name().startswith(PREFIXES)
+             if comp.get_name().startswith(PREFIXES) and comp.get_attach_parent().get_name() == GROUP
              and comp.get_editor_property("static_mesh")}  # geometry-free leftovers are graph anchors, not parts
     # Every measurement below takes the component location as the centre of the geometry.
     off = sorted(n for n, c in parts.items() if c.static_mesh.get_bounds().origin.length() > 0.1)

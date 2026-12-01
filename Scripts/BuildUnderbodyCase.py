@@ -42,7 +42,10 @@ else:
     u.MaterialEditingLibrary.recompile_material(paper)
     assert u.EditorAssetLibrary.save_loaded_asset(paper,False)
 group='ExhaustRepair'
-anchor=component(group,'CarMesh',u.SceneComponent,(-116,34,28))
+# Behind the crossover's real right-hand muffler (BuildRealUnderbody.py), round its tailpipe: open to
+# the pit below, above floor level and so out of sight while the car is down.
+anchor=component(group,'CarMesh',u.SceneComponent,(-110,38,46))
+anchor.set_editor_property('relative_rotation',u.Rotator())
 def part(name,loc,size,mat,shape='Cube',pitch=0,parent=group):
     obj=component(name,parent,u.StaticMeshComponent,loc)
     obj.set_static_mesh(u.load_asset('/Engine/BasicShapes/'+shape))
@@ -51,21 +54,17 @@ def part(name,loc,size,mat,shape='Cube',pitch=0,parent=group):
     obj.set_material(0,mat)
     obj.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
 
-part('ExhaustTube',(0,-7,-9),(8,8,81),steel,'Cylinder',90)
-# The pipe bends back into the vehicle at both ends of the visible repair.
-for end,sign in [('Front',1),('Rear',-1)]:
-    part('ExhaustBend'+end,(sign*46,-7,-3),(8,8,21),steel,'Cylinder',sign*45)
-part('ReplacementSilencer',(0,-7,-9),(31,14,13),steel)
-for i,x in enumerate([-12,12]):
-    part('HangerFoot'+str(i),(x,1,-.8),(6,32,3),steel)
-    part('HangerEar'+str(i),(x,-16,-9),(3,3,18),steel)
-    part('HangerSaddle'+str(i),(x,0,-17),(3,35,3),steel)
-    part('HangerReturn'+str(i),(x,16,-9),(3,3,18),steel)
-    part('WeldBead'+str(i),(x,14,-2),(7,2,2),steel)
-parcel=component('StrappedParcel',group,u.SceneComponent,(0,5,-9))
-part('WrappedPacket',(0,0,0),(27,15,12),paper,parent='StrappedParcel')
-for i,x in enumerate([-8,8]):
-    part('ParcelTape'+str(i),(x,0,0),(3.4,15.4,12.4),rubber,parent='StrappedParcel')
+# The replacement hanger: two flat straps round the tailpipe, with room beside it for the parcel.
+for i,x in enumerate([-6,6]):
+    part('HangerFoot'+str(i),(x,.5,1.5),(3,26,.8),steel)
+    part('HangerEar'+str(i),(x,-12.5,-9.5),(3,.8,22),steel)
+    part('HangerSaddle'+str(i),(x,.5,-20.4),(3,26.8,.8),steel)
+    part('HangerReturn'+str(i),(x,13.5,-9.5),(3,.8,22),steel)
+    part('WeldBead'+str(i),(x,-12.5,1),(4,1.6,1.2),steel)
+parcel=component('StrappedParcel',group,u.SceneComponent,(0,6.3,-12.2))
+part('WrappedPacket',(0,0,0),(27,12,15),paper,parent='StrappedParcel')
+for i,x in enumerate([-10,10]):
+    part('ParcelTape'+str(i),(x,0,0),(3.4,12.4,15.4),rubber,parent='StrappedParcel')
 anchor.set_visibility(False,True)
 for name,typ in [('UnderbodyCase','bool'),('UnderbodyFitted','bool'),('BracketPhoto','int')]:
     if name not in B.list_variables(car):B.add_variable(car,name,typ)

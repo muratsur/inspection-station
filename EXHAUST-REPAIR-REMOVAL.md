@@ -1,5 +1,10 @@
 # Removing the ExhaustRepair anchor
 
+> **Do not remove it.** `ExhaustRepair` is not a leftover: it places the exhaust case (silencer, hangers,
+> pipe and the contraband parcel) on the exhaust line, behind the real muffler at (-110, 38, 46), and the photo
+> evidence measures from it. Sitting at identity was the bug: the parcel hung at the car's centre. The
+> removal script now refuses to run while the anchor is placed.
+
 `ExhaustRepair` in `BP_InspectableCar` is a bare `SceneComponent`: identity transform under `CarMesh`,
 no mesh, and the parent of the twelve exhaust-repair props (`HangerEar0/1`, `HangerFoot0/1`,
 `HangerReturn0/1`, `HangerSaddle0/1`, `ReplacementSilencer`, `StrappedParcel`, `WeldBead0/1`).
