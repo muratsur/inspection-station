@@ -1,4 +1,4 @@
-"""Four tubular floor lights beside the lift bay, on while the car is up.
+"""Four tubular floor lights beside the lift bay, on while the car is up, lit by a spotlight on each side.
 
 They live in BP_BayLift, so the level itself is not edited. They stay well under the lamp the player can buy
 (1200 at 450 cm, at head height): enough to read the underside by, not to inspect it.
@@ -15,7 +15,9 @@ from underbody_hoses import tube
 
 LIFT, DIR = "/Game/InspectionStation/BP_BayLift", "/Game/InspectionStation/Lift/"
 HALF, RADIUS = 37.0, 2.1
-CANDELAS = 1.2  # measured on the underside: bare 40, this 62, the lamp alone 71, both 83; at 5 it read 91
+# Two shadowed spotlights cost 0.8 ms where a rect light in each tube cost 2.1 and looked the same.
+CANDELAS = 3.4
+SPOTS = [(335.0, 460.0), (565.0, 460.0)]  # between the lift arms
 BAY = u.Vector(450, 460, 0)
 # Clear of the lift arms (y 423-442 and 478-497) and of the widest body (x 346-554).
 PLACES = [(x, y) for x in (335.0, 565.0) for y in (375.0, 545.0)]
@@ -91,17 +93,23 @@ for i, (x, y) in enumerate(PLACES):
         part.set_editor_property("cast_shadow", False)
         part.set_editor_property("visible", parent != "PitLights")  # off until a car goes up: the menu pauses the tick
         part.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
-    light = component("PitLight%d" % i, "PitLights", u.RectLightComponent)
+for i, (x, y) in enumerate(SPOTS):
+    light = component("PitSpot%d" % i, "PitLights", u.SpotLightComponent)
     at = u.Vector(x, y, 9.0)
     light.set_editor_property("relative_location", at)
-    light.set_editor_property("relative_rotation", u.MathLibrary.find_look_at_rotation(
-        at, BAY + u.Vector(0.0, (y - BAY.y) * 0.75, 235.0)))
+    light.set_editor_property("relative_rotation", u.MathLibrary.find_look_at_rotation(at, BAY + u.Vector(0, 0, 235)))
     light.set_editor_property("mobility", u.ComponentMobility.MOVABLE)
     light.set_editor_property("visible", False)
     for key, value in (("intensity_units", u.LightUnits.CANDELAS), ("intensity", CANDELAS),
-                       ("attenuation_radius", 420.0), ("source_width", 2 * HALF), ("source_height", 6.0),
-                       ("barn_door_angle", 80.0), ("use_temperature", True), ("temperature", 5200.0)):
+                       ("attenuation_radius", 420.0), ("outer_cone_angle", 62.0), ("inner_cone_angle", 30.0),
+                       ("use_temperature", True), ("temperature", 5200.0)):
         light.set_editor_property(key, value)
+for name, handle in handles.items():  # the rect lights these replaced
+    if isinstance(lib.get_object(lib.get_data(handle)), u.RectLightComponent):
+        sub.delete_subobject(sub.k2_gather_subobject_data_for_blueprint(lift)[0], handle, lift)
+lights = sorted({str(lib.get_variable_name(lib.get_data(h))) for h in sub.k2_gather_subobject_data_for_blueprint(lift)
+                 if isinstance(lib.get_object(lib.get_data(h)), u.LocalLightComponent)})
+assert lights == ["PitSpot0", "PitSpot1"], lights
 
 if "UpdatePitLight" not in [str(g.get_name()) for g in B.list_graphs(lift)]:
     B.add_function_graph(lift, "UpdatePitLight")

@@ -81,8 +81,8 @@ def tick(dt):
             shot='raised.png' if stage==1 else 'lowered.png'
             u.SystemLibrary.execute_console_command(w,'Shot filename='+str(review/shot).replace(chr(92),'/'))
         # The pit lights follow the lift: lit under a parked car they would show what hides there.
-        lit=[l.is_visible() for l in lift.get_components_by_class(u.RectLightComponent)]
-        assert lit==[stage in [1,3]]*4,('pit lights',stage,lit)
+        lit=[l.is_visible() for l in lift.get_components_by_class(u.LocalLightComponent)]
+        assert lit==[stage in [1,3]]*2,('pit lights',stage,lit)
         if stage==0:
             pawn=u.GameplayStatics.get_player_pawn(w,0)
             view=u.Vector(100,775,100)
