@@ -17,6 +17,7 @@ from editor_toolset.toolsets.blueprint import BlueprintTools as B
 
 sys.path.insert(0, str(Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())) / "Scripts"))
 from underbody_checks import shell_hits
+from underbody_hoses import RUBBER, STEEL, add_hoses
 
 OUT = "/Game/CitySampleVehicles/InspectionUnderbody/"
 CAR = "/Game/InspectionStation/Blueprints/BP_InspectableCar"
@@ -29,10 +30,12 @@ FAR = 400.0
 # Car space: +X forward, +Y right, Z up, wheels standing on z 0.
 #   wheels / donor: front x, rear x, axle z. ceilings: (from x, to x, highest z) under the cabin floor.
 #   window: boxes cut out of the body (x0, x1, z0, z1), |y| < 50 so the lift pads keep their sills at 53.
+#   outer: where it is cut on out to the rockers (x0, x1), clear of the wheels and of the four lift pads.
 SUVS = {
     "SUV01": dict(mesh=CITY + "vehicle04_Truck/Mesh/SM_vehTruck_vehicle04_No_Wheel",
                   wheels=(143.0, -132.1, 38.7), donor=(162.2, -180.8, 39.6), sy=0.82, sz=0.80,
-                  x=(-190.0, 192.0), y=61.0, clearance=20.0,
+                  x=(-190.0, 192.0), clearance=20.0, slab=36.8, depth=14.0, lined=True, arches=(-86.0, 92.0),
+                  outer=((-84.0, -43.0), (-13.0, 13.0), (42.0, 86.0)), outer_z=48.0,
                   ceilings=((-FAR, 88.0, 55.5), (88.0, FIREWALL, 45.5), (FIREWALL, FAR, 90.0)),
                   window=((-186.0, -90.0, 12.0, 60.0), (-90.0, 88.0, 12.0, 48.0), (88.0, 188.0, 12.0, 44.0)),
                   # The truck's bed floor is above the cabin floor, and the firewall leaves a gap: close both. The
@@ -41,13 +44,17 @@ SUVS = {
                           (40.0, 64.0, -61.0, -43.0, 45.5, 55.8), (40.0, 64.0, 43.0, 61.0, 45.5, 55.8))),
     "SUV02": dict(mesh=CITY + "vehicle12_Car/Mesh/SM_vehCar_vehicle12_No_Wheel",
                   wheels=(154.7, -130.1, 36.0), donor=(152.0, -145.4, 33.6), sy=0.86, sz=0.86,
-                  x=(-206.0, 206.0), y=60.0, clearance=15.0,
+                  x=(-206.0, 206.0), clearance=15.0, slab=27.3, depth=8.0, lined=False, arches=(-84.0, 108.0),
+                  outer=((-82.0, -43.0), (-13.0, 13.0), (42.0, 104.0)), outer_z=33.5,
                   ceilings=((-FAR, -50.0, 53.0), (-50.0, 88.0, 43.0), (88.0, FIREWALL, 48.5), (FIREWALL, FAR, 80.0)),
                   window=((-203.0, 203.0, 12.0, 33.5),),
                   # Jacking pads on the sills; the driver's left shin ends inside one.
                   plates=((50.0, 64.0, -58.0, -44.0, 25.0, 27.4), (50.0, 64.0, 44.0, 58.0, 25.0, 27.4))),
 }
-WINDOW_Y = 50.0
+WINDOW_Y, OUTER_Y = 50.0, 74.0
+WHEEL_Y = 61.0  # inboard face of the wheels: beside them the donor may reach no further out
+PADS = ((-43.0, -13.0), (13.0, 42.0))  # where the lift presses; the slab stays and nothing hangs below it
+SIDES = (-1, 1)
 
 ASSETS, MESHES = u.EditorAssetLibrary, u.GeometryScript_AssetUtils
 MOVE, MATS, CUT = u.GeometryScript_MeshTransforms, u.GeometryScript_Materials, u.GeometryScript_MeshBooleans
@@ -72,6 +79,43 @@ def trim(mesh, *box):
                            u.GeometryScriptBooleanOperation.TRIM_INSIDE, options)
 
 
+def trim_sides(mesh, x0, x1, y0, y1, z0, z1):
+    for s in SIDES:
+        trim(mesh, x0, x1, min(s * y0, s * y1), max(s * y0, s * y1), z0, z1)
+
+
+def material(name, clean, dirty, roughness, metallic):
+    """A plain surface broken up by grime, so that nothing down here is one flat colour."""
+    path = "/Game/InspectionStation/Underbody/" + name
+    if ASSETS.does_asset_exist(path):
+        return u.load_asset(path)
+    edit, asset = u.MaterialEditingLibrary, u.AssetToolsHelpers.get_asset_tools().create_asset(
+        name, "/Game/InspectionStation/Underbody", u.Material, u.MaterialFactoryNew())
+
+    def node(cls, **props):
+        made = edit.create_material_expression(asset, cls)
+        for key, value in props.items():
+            made.set_editor_property(key, value)
+        return made
+
+    where = node(u.MaterialExpressionLocalPosition)
+    grime = node(u.MaterialExpressionNoise, scale=0.16, levels=4, output_min=0.0, output_max=1.0)
+    edit.connect_material_expressions(where, "", grime, "Position")
+    mix = node(u.MaterialExpressionLinearInterpolate)
+    for key, colour in (("A", clean), ("B", dirty)):
+        edit.connect_material_expressions(node(u.MaterialExpressionConstant3Vector,
+                                               constant=u.LinearColor(*colour, 1.0)), "", mix, key)
+    edit.connect_material_expressions(grime, "", mix, "Alpha")
+    rough = node(u.MaterialExpressionLinearInterpolate, const_a=roughness - 0.1, const_b=min(roughness + 0.14, 1.0))
+    edit.connect_material_expressions(grime, "", rough, "Alpha")
+    edit.connect_material_property(mix, "", u.MaterialProperty.MP_BASE_COLOR)
+    edit.connect_material_property(rough, "", u.MaterialProperty.MP_ROUGHNESS)
+    edit.connect_material_property(node(u.MaterialExpressionConstant, r=metallic), "", u.MaterialProperty.MP_METALLIC)
+    edit.recompile_material(asset)
+    assert ASSETS.save_loaded_asset(asset, False)
+    return asset
+
+
 def bvh_of(mesh):
     return mesh, SPACE.build_bvh_for_mesh(mesh)[1]
 
@@ -88,6 +132,8 @@ def bake_body(name, suv):
     MESHES.copy_mesh_from_skeletal_mesh(source, mesh, u.GeometryScriptCopyMeshFromAssetOptions(), read)
     for x0, x1, z0, z1 in suv["window"]:
         trim(mesh, x0, x1, -WINDOW_Y, WINDOW_Y, z0, z1)
+    for x0, x1 in suv["outer"]:
+        trim_sides(mesh, x0, x1, WINDOW_Y - 0.5, OUTER_Y, 12.0, suv["outer_z"])
     keep = u.GeometryScriptCopyMeshToAssetOptions()
     keep.enable_recompute_normals = keep.enable_recompute_tangents = keep.replace_materials = False
     _, outcome = MESHES.copy_mesh_to_skeletal_mesh(mesh, body, keep, u.GeometryScriptMeshWriteLOD())
@@ -114,7 +160,7 @@ def bake_underside(name, suv):
     MOVE.translate_mesh(mesh, u.Vector(-dfront, 0, -daxle))
     MOVE.scale_mesh(mesh, u.Vector((front - rear) / (dfront - drear), suv["sy"], suv["sz"]), u.Vector(0, 0, 0))
     MOVE.translate_mesh(mesh, u.Vector(front, 0, axle))
-    (x0, x1), y = suv["x"], suv["y"]
+    (x0, x1), y = suv["x"], OUTER_Y + 2.0
     open_cut = u.GeometryScriptMeshPlaneCutOptions()
     open_cut.set_editor_property("fill_holes", False)
     for at, turn in ((u.Vector(x1, 0, 0), u.Rotator(pitch=-90)), (u.Vector(x0, 0, 0), u.Rotator(pitch=90)),
@@ -122,14 +168,37 @@ def bake_underside(name, suv):
         CUT.apply_mesh_plane_cut(mesh, u.Transform(location=at, rotation=turn), open_cut)  # drops the +Z side
     for from_x, to_x, top in suv["ceilings"]:
         trim(mesh, from_x, to_x, -FAR, FAR, top, FAR)
+    trim_sides(mesh, -FAR, suv["arches"][0], WHEEL_Y, FAR, -FAR, FAR)
+    trim_sides(mesh, suv["arches"][1], FAR, WHEEL_Y, FAR, -FAR, FAR)
+    for px0, px1 in PADS:
+        trim_sides(mesh, px0, px1, WINDOW_Y, FAR, -FAR, suv["slab"] + 0.1)
     materials, slots = list(materials), [str(s) for s in slots]
-    for box in suv["plates"]:
+    # The pinch weld: the seam that runs the length of a sill, between the wheels.
+    welds = [(suv["arches"][0] + 6, suv["arches"][1] - 8, min(s * 81.6, s * 82.0), max(s * 81.6, s * 82.0),
+              suv["slab"] - 2.0, suv["slab"] + 0.5) for s in SIDES]
+    # The slab left over each lift pad gets the sides of a box section, so it is an outrigger and not a sheet.
+    top, walls = suv["slab"] + suv["depth"], []
+    for px0, px1 in PADS:
+        walls += [(px0, px0 + 0.4, WINDOW_Y, OUTER_Y), (px1 - 0.4, px1, WINDOW_Y, OUTER_Y),
+                  (px0, px1, WINDOW_Y - 0.4, WINDOW_Y)]
+    if suv["lined"]:  # the body's painted inside would show past the donor's rocker
+        walls += [(x0 - 1, x1 + 1, OUTER_Y, OUTER_Y + 0.4) for x0, x1 in suv["outer"]]
+    walls = [(x0, x1, min(s * a, s * b), max(s * a, s * b), suv["slab"] + 0.1, top)
+             for x0, x1, a, b in walls for s in SIDES]
+    if suv["lined"]:
+        walls += [(x0 - 1, x1 + 1, min(s * 56.0, s * OUTER_Y), max(s * 56.0, s * OUTER_Y), top - 0.4, top)
+                  for x0, x1 in suv["outer"] for s in SIDES]
+    for box in list(suv["plates"]) + welds + walls:
         plate = box_mesh(*box)
         MATS.enable_material_i_ds(plate)
         MATS.remap_material_i_ds(plate, 0, len(materials))
         u.GeometryScript_MeshEdits.append_mesh(mesh, plate, u.Transform())
-    materials.append(u.load_asset("/Game/InspectionStation/Compartment/M_CargoLiner"))
+    materials.append(material("M_Undercoat", (0.011, 0.011, 0.012), (0.024, 0.022, 0.020), 0.82, 0.0))
     slots.append("undercoat")
+    add_hoses(name, mesh, {RUBBER: len(materials), STEEL: len(materials) + 1})
+    materials += [material("M_Hose", (0.012, 0.012, 0.013), (0.030, 0.029, 0.028), 0.55, 0.0),
+                  material("M_PipeSteel", (0.26, 0.25, 0.23), (0.12, 0.085, 0.06), 0.45, 0.85)]
+    slots += [RUBBER, STEEL]
     path = OUT + "SM_Underbody_" + name
     asset = u.load_asset(path) if ASSETS.does_asset_exist(path) else None
     if asset:
@@ -155,17 +224,21 @@ def check(name, suv, body, mesh):
     under, shell = bvh_of(mesh), bvh_of(body)
     poked = []
     for x in range(int(suv["window"][0][0]) + 4, int(FIREWALL), 4):
-        for y in range(-48, 49, 4):
+        for y in range(-72, 73, 4):
+            if abs(y) > 48 and not any(x0 <= x <= x1 for x0, x1 in suv["outer"]):
+                continue  # under the slab there, not under the cabin
             # The cabin floor is the lowest body surface over the window.
             floor = [z for z in shell_hits(SPACE, shell, x, y) if z > 38.0]
             part = [z for z in shell_hits(SPACE, under, x, y) if z < 70.0]
             if floor and part and max(part) > min(floor) + 0.3:
                 poked.append((x, y, round(max(part), 1), round(min(floor), 1)))
     assert not poked, (name, "pokes into the cabin", len(poked), poked[:8])
-    for x in (27, -28):  # where the four lift pads press
-        for y in (-53, 53):
-            assert shell_hits(SPACE, shell, x, y), (name, "no sill over the lift pad", x, y)
-            assert min(shell_hits(SPACE, shell, x, y)) < 37.0, (name, "lift pad would miss the sill", x, y)
+    for x in (17, 27, 37, -18, -28, -38):  # the width of the four lift pads
+        for y in (-70, -53, 53, 70):
+            sill = shell_hits(SPACE, shell, x, y)
+            assert sill and abs(min(sill) - suv["slab"]) < 0.3, (name, "lift pad would miss the sill", x, y, sill)
+            hung = shell_hits(SPACE, under, x, y)
+            assert not hung or min(hung) >= suv["slab"], (name, "a part hangs into the lift pad", x, y, min(hung))
     print("RU_CHECK %s tris=%d lowest=%.1f highest=%.1f" % (name, mesh.get_triangle_count(), low.z, high.z))
 
 

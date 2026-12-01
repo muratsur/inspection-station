@@ -46,8 +46,8 @@ for a in actors:
 spatial=u.GeometryScript_MeshSpatial
 shell=next(c for c in car.get_components_by_class(u.PoseableMeshComponent) if c.get_name()=='CarMesh')
 xf=shell.get_world_transform()
-for var,shell_name,travel in ((1,'SK_SUV01_Rigged',12.38),(2,'SK_SUV02_Rigged',2.92)):
-    m=mesh_from_asset(u.load_asset('/Game/Tire_Repair_Shop/Meshes/Vehicles/'+shell_name))[0]
+for var,shell_name,travel in ((1,'SK_SUV01_Open',12.38),(2,'SK_SUV02_Open',2.92)):
+    m=mesh_from_asset(u.load_asset('/Game/CitySampleVehicles/InspectionUnderbody/'+shell_name))[0]
     bvh=spatial.build_bvh_for_mesh(m)[1]
     for pad,(cx,cy,top) in sorted(tops.items()):
         at=xf.inverse_transform_location(u.Vector(cx,cy,0.0))
@@ -80,6 +80,9 @@ def tick(dt):
             review=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_saved_dir()))/'ServiceLift'
             shot='raised.png' if stage==1 else 'lowered.png'
             u.SystemLibrary.execute_console_command(w,'Shot filename='+str(review/shot).replace(chr(92),'/'))
+        # The pit lights follow the lift: lit under a parked car they would show what hides there.
+        lit=[l.is_visible() for l in lift.get_components_by_class(u.RectLightComponent)]
+        assert lit==[stage in [1,3]]*4,('pit lights',stage,lit)
         if stage==0:
             pawn=u.GameplayStatics.get_player_pawn(w,0)
             view=u.Vector(100,775,100)
@@ -94,7 +97,7 @@ def tick(dt):
             c.set_editor_property('Phase',1)
             c.set_editor_property('VariantIdx',1)
             mesh=next(m for m in c.get_components_by_class(u.PoseableMeshComponent) if m.get_name()=='CarMesh')
-            mesh.set_skinned_asset_and_update(u.load_asset('/Game/Tire_Repair_Shop/Meshes/Vehicles/SK_SUV01_Rigged'))
+            mesh.set_skinned_asset_and_update(u.load_asset('/Game/CitySampleVehicles/InspectionUnderbody/SK_SUV01_Open'))
             c.set_actor_location(u.Vector(450,460,0),False,True)
             lift.call_method('ToggleLift',())
         elif stage in [1,3]:
