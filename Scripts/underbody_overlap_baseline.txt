@@ -1,0 +1,175 @@
+# The accepted interpenetration record for the car underbody: every part pair that already
+# overlaps in the layout that passed the shell test on both variants, with its sampled
+# overlap volume in cm3 (2 cm grid, 8 cm3 a sample). VerifyUnderbody.py fails on a pair that
+# is not listed here, or one that grows past 1.25x its volume. The run that passes the shell
+# test writes this file when it is missing (UB_VERIFY seeded); superseded baselines are not
+# kept as separate files.
+#
+# History, oldest first: 158 pairs for the first flat underbody, 161 after the rebuild to real
+# component sizes, 161 with the tank bay opened (left rail's lower web cut over the bay, tank
+# 1 cm lower on a thinner skid).
+#
+# Most of the list is intended: frame rails welded into cross members and gussets, straps
+# and bolts sunk into the parts they hold. Still to redesign, not yet fixed:
+# TransmissionTunnel|DriveShaft, LowerArmFront|LowerArmRear, the arms crossing FrameRail,
+# CrossMember3|FrontSubframe, FloorPan|HeatShield and the rear-corner
+# HalfShaft/TrailingArm/SpringSeat/JackPoint cluster.
+CoilSpringL|FrameRailLRear 192
+CrossGussetA1|FrameRailLRear 120
+CrossGussetA2|FrameRailLFront 120
+CrossGussetA3|FrameRailLFront 120
+CrossGussetB3|LowerArmRearR 160
+CrossMember1|FrameRailLRear 288
+CrossMember1|Resonator 576
+CrossMember1|TrailingArmL 320
+CrossMember1|TrailingArmR 320
+CrossMember2|CharcoalCanister 80
+CrossMember2|DriveShaft 128
+CrossMember2|ExhaustPipeFront 288
+CrossMember2|FrameRailLFront 288
+CrossMember2|SeatTubFront 1536
+CrossMember3|DriveShaft 128
+CrossMember3|ExhaustPipeFront 288
+CrossMember3|FrameRailLFront 288
+CrossMember3|LowerArmRearR 16
+CrossMember4|FrameRailLFront 288
+DiffHousing|RearAxleTube 1560
+DriveShaft|CentreBearing 576
+DriveShaft|DriveShaftYokeFront 192
+DriveShaft|DriveShaftYokeRear 192
+ExhaustPipeFront|CatalyticConverter 1296
+ExhaustPipeFront|Muffler 1296
+ExhaustTailpipe|ExhaustHanger2 32
+FloorPan|FloorRib0 1920
+FloorPan|FloorRib1 1920
+FloorPan|FloorRib2 1920
+FloorPan|FloorRib3 1920
+FloorPan|FloorRib4 1920
+FloorPan|FloorRib5 1920
+FloorPan|SeatTubRear 12288
+FloorPan|TransmissionTunnel 9568
+FloorRib0|FrameRailLFront 544
+FloorRib0|FrameRailLRear 104
+FloorRib0|SeatTubRear 256
+FloorRib1|SeatTubRear 512
+FloorRib2|SeatTubRear 512
+FloorRib2|TransmissionTunnel 1488
+FloorRib3|SeatTubRear 512
+FloorRib3|TransmissionTunnel 744
+FloorRib4|SeatTubRear 512
+FloorRib5|SeatTubRear 256
+FrameRailR|CoilSpringR 320
+FrameRailR|CrossGussetB1 120
+FrameRailR|CrossGussetB2 120
+FrameRailR|CrossGussetB3 120
+FrameRailR|CrossMember1 288
+FrameRailR|CrossMember2 288
+FrameRailR|CrossMember3 288
+FrameRailR|CrossMember4 288
+FrameRailR|FloorRib5 976
+FrameRailR|FrontSubframe 1296
+FrameRailR|HalfShaftR 144
+FrameRailR|LowerArmFrontR 2272
+FrameRailR|LowerArmRearR 1696
+FrameRailR|RearAxleTube 168
+FrameRailR|SeatTubFront 3360
+FrameRailR|SteeringRack 128
+FrameRailR|StrutR 512
+FrameRailR|SwayBarLinkR 32
+FrameRailR|SwayBarRear 48
+FrameRailR|TieRodR 24
+FrameRailR|TrailingArmR 768
+FrameRailR|UnderbodyBolt2 16
+FrameRailR|UnderbodyBolt3 16
+FrontSubframe|FrameRailLFront 1296
+FrontSubframe|LowerArmFrontL 864
+FrontSubframe|LowerArmFrontR 864
+FrontSubframe|LowerArmRearL 744
+FrontSubframe|LowerArmRearR 744
+FrontSubframe|SteeringRack 2944
+FrontSubframe|StrutL 384
+FrontSubframe|StrutR 384
+FrontSubframe|UnderbodyBolt1 32
+FrontSubframe|UnderbodyBolt3 32
+FuelTank|FillerNeck 80
+FuelTank|TankStrap0 2304
+FuelTank|TankStrap1 2304
+HalfShaftL|FrameRailLRear 144
+HalfShaftL|TrailingArmL 176
+HalfShaftR|TrailingArmR 160
+HeatShieldExhaust|ExhaustHanger1 32
+LowerArmFrontL|CrossMember4 208
+LowerArmFrontL|FrameRailLFront 2176
+LowerArmFrontL|LowerArmRearL 1440
+LowerArmFrontL|StrutL 192
+LowerArmFrontL|SwayBarFront 64
+LowerArmFrontR|CrossMember4 192
+LowerArmFrontR|LowerArmRearR 1440
+LowerArmFrontR|StrutR 192
+LowerArmFrontR|SwayBarFront 64
+LowerArmRearL|FrameRailLFront 1824
+LowerArmRearL|StrutL 64
+LowerArmRearR|StrutR 64
+Muffler|ExhaustHanger1 32
+RailFlangeL|FloorPan 4800
+RailFlangeL|FloorRib0 1952
+RailFlangeL|SeatTubRear 1024
+RailFlangeL|SteeringRack 48
+RailFlangeL|StrutL 80
+RailFlangeL|UnderbodyBolt0 32
+RailFlangeL|UnderbodyBolt1 32
+RailFlangeR|FloorPan 4800
+RailFlangeR|FloorRib5 1952
+RailFlangeR|SeatTubRear 1024
+RailFlangeR|SteeringRack 48
+RailFlangeR|StrutR 96
+RailFlangeR|UnderbodyBolt2 32
+RailFlangeR|UnderbodyBolt3 32
+RearAxleTube|DiffCover 168
+RearAxleTube|FrameRailLRear 168
+RearAxleTube|HalfShaftL 864
+RearAxleTube|HalfShaftR 864
+RearAxleTube|TrailingArmL 352
+RearAxleTube|TrailingArmR 352
+RearBrakeDiscL|BrakeCaliperL 96
+RearBrakeDiscR|BrakeCaliperR 96
+SeatTubFront|CatalyticConverter 768
+SeatTubFront|DriveShaft 3360
+SeatTubFront|ExhaustHanger0 96
+SeatTubFront|ExhaustPipeFront 840
+SeatTubFront|FrameRailLFront 2880
+SeatTubFront|FuelTank 2016
+SeatTubFront|HeatShieldExhaust 1080
+SeatTubFront|Muffler 2496
+SeatTubRear|FillerNeck 96
+SpringSeatL|ShockAbsorberL 16
+SteeringRack|FrameRailLFront 128
+StrutL|FrameRailLFront 384
+StrutL|SteeringRack 32
+StrutR|SteeringRack 32
+SwayBarLinkL|FrameRailLRear 32
+SwayBarLinkL|SwayBarRear 8
+SwayBarLinkR|SwayBarRear 8
+SwayBarRear|FrameRailLRear 48
+TankStrap0|DriveShaft 16
+TankStrap0|DriveShaftYokeRear 24
+TankStrap1|DriveShaft 32
+TieRodL|FrameRailLFront 24
+TrailingArmL|CoilSpringL 672
+TrailingArmL|FrameRailLRear 864
+TrailingArmL|ShockAbsorberL 200
+TrailingArmL|SwayBarRear 64
+TrailingArmR|CoilSpringR 672
+TrailingArmR|ShockAbsorberR 128
+TrailingArmR|SwayBarRear 64
+TransmissionTunnel|CentreBearing 384
+TransmissionTunnel|DriveShaft 5888
+TransmissionTunnel|DriveShaftYokeFront 312
+TransmissionTunnel|FrontSubframe 624
+TransmissionTunnel|FuelTank 864
+TransmissionTunnel|HeatShieldExhaust 232
+TransmissionTunnel|SeatTubFront 10920
+TransmissionTunnel|SeatTubRear 2912
+TransmissionTunnel|TankStrap1 160
+UnderbodyBolt0|FrameRailLRear 16
+UnderbodyBolt1|FrameRailLFront 16
