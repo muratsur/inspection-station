@@ -1,8 +1,12 @@
 """Play the brake-to-lift route and measure three physical tread positions."""
-import time,traceback
+import sys,time,traceback
 from pathlib import Path
 import unreal as u
 from editor_toolset.toolsets.blueprint import BlueprintTools as B
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from tread_geometry import measured
+tread={v:measured(v) for v in (1,2)}
+print('TREAD_MEASURED',tread)
 
 carbp=u.load_asset('/Game/InspectionStation/Blueprints/BP_InspectableCar')
 hudbp=u.load_asset('/Game/InspectionStation/UI/WBP_HUD')
@@ -50,7 +54,9 @@ def tick(dt):
         def shot(name):
             u.SystemLibrary.execute_console_command(w,'Shot showui filename='+str(review/name).replace(chr(92),'/'))
         def probe_aim(hub):
-            return hub+u.Vector([9,0,-9][sample],0,-(36 if p('VariantIdx')==1 else 38.7))
+            # Three places on the tread as it is modelled: outer, middle and inner.
+            inner,outer,radius=tread[p('VariantIdx')]
+            return hub+u.Vector([outer-3,(inner+outer)/2,inner+3][sample],0,-radius)
         if step==0:
             if case==0:
                 for n in ['WBP_MainMenu','WBP_ShiftBrief']:
@@ -59,7 +65,8 @@ def tick(dt):
                 u.GameplayStatics.set_game_paused(w,False);u.WidgetLibrary.set_input_mode_game_only(pc);u.WidgetLibrary.set_focus_to_game_viewport()
             for i in range(800):
                 c.call_method('ResetCar',())
-                if p('LaneX')==(150 if case==0 else 450) and p('AnomalyType')==0:break
+                # A worn tyre on each SUV (cases 0 and 2), and a sound one.
+                if p('LaneX')==(150 if case==0 else 450) and p('AnomalyType')==0 and p('VariantIdx')==[1,2,2][case]:break
             else:raise AssertionError('fixture unavailable')
             for n,v in [('TreadWorn',case!=1),('BrakeWeakRight',False),('CareerShopOpen',False),('GameOver',False),('ShiftEnded',False),('OrderDigit',0),('Day',2)]:c.set_editor_property(n,v)
             assert not p('TreadFiled') and not p('TreadSlip') and not p('TreadEquipped')
@@ -102,10 +109,12 @@ def tick(dt):
             assert worn.static_mesh and worn.is_visible()==(case!=1)
             hub=socket_loc()
             if case!=1:
-                scl=worn.get_world_scale();loc=worn.get_world_location();scale=(hub.z-c.get_actor_location().z)/36.0
-                dx=loc.x-(hub.x-8.0);dy=loc.y-hub.y;dz=loc.z-hub.z
-                assert abs(scl.x-scale)<.02 and abs(scl.y-scale)<.02 and abs(scl.z-1.0)<.02,(scl,scale,hub)
-                assert (dx*dx+dy*dy+dz*dz)**.5<1.0,(loc,hub)
+                inner,outer,radius=tread[p('VariantIdx')]
+                scl=worn.get_world_scale();loc=worn.get_world_location();off=loc.x-hub.x;size=worn.static_mesh.get_bounds().box_extent.x*scl.x
+                print('TREAD_BAND',p('VariantIdx'),'out',off,'radius',size,'tyre',tread[p('VariantIdx')])
+                assert inner<off-2 and off+2<(inner+outer)/2,('the worn band is not on the inner shoulder',off,inner,outer)
+                assert abs(loc.y-hub.y)<1 and abs(loc.z-hub.z)<1 and abs(scl.x-scl.y)<.001,(loc,hub,scl)
+                assert radius<size<radius+.5,('the worn band is inside the tyre or stands off it',size,radius)
             pawn.set_actor_location(u.Vector(hub.x,hub.y-72,98),False,True)
         elif step==8:
             aim=probe_aim(hub)
@@ -129,7 +138,7 @@ def tick(dt):
                 sample+=1;step=7
             else:
                 assert p('TreadFiled') and p('TreadFailed')==(case!=1)
-                if case!=2:shot('inner-shoulder-clean.png' if case==1 else 'inner-shoulder.png')
+                shot(['inner-shoulder.png','inner-shoulder-clean.png','inner-shoulder-suv02.png'][case])
                 c.call_method('HoldForTread',());assert p('Phase')==1 and p('Money')==money
                 step=10.5;last=time.monotonic();return
         elif step==10.5:

@@ -1,10 +1,13 @@
 """Build the handheld tread gauge and preserve a case through a roller-to-lift transfer."""
 import json
 import shutil
+import sys
 from pathlib import Path
 import unreal as u
 from editor_toolset.toolsets.blueprint import BlueprintTools as B
 from editor_toolset.toolsets.object import ObjectTools as O
+sys.path.insert(0,str(Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))/'Scripts'))
+from tread_geometry import MIDDLE,RADIUS
 
 root=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
 carpath='/Game/InspectionStation/Blueprints/BP_InspectableCar'
@@ -88,7 +91,7 @@ if not ui_only:
     # tread patch accepts a measurement; the visible sidewall does not.
     cam='(Game|GetPlayerCameraManager 0)'
     aim='(bind eye (Camera|GetCameraLocation :self '+cam+')) (bind look (Math|Vector|GetForwardVector (Camera|GetCameraRotation :self '+cam+'))) (bind hub (Transformation|GetSocketLocation :self '+g('CarMesh')+' :InSocketName '+g('BnFRWheel')+'))'
-    aim+=' (if (> (.z look) 0.05) (bind dist (/ (- (- (.z hub) (select '+eq('VariantIdx',1)+' 36.0 38.7)) (.z eye)) (.z look))) (bind x (- (+ (.x eye) (* dist (.x look))) (.x hub))) (bind y (- (+ (.y eye) (* dist (.y look))) (.y hub))) (if '+AND(rng('dist',0.0,155.0),rng('x',-12.5,12.5),rng('y',-15.0,15.0))+' '+setv('TreadZone','(select (> x 4.0) 1 (select (< x -4.0) 3 2))')+'))'
+    aim+=' (if (> (.z look) 0.05) (bind dist (/ (- (- (.z hub) (select '+eq('VariantIdx',1)+' %.2f %.2f))'%(RADIUS[1],RADIUS[2])+' (.z eye)) (.z look))) (bind x (- (+ (.x eye) (* dist (.x look))) (.x hub))) (bind y (- (+ (.y eye) (* dist (.y look))) (.y hub))) (if '+AND(rng('dist',0.0,155.0),rng('x',round(MIDDLE-12.5,2),round(MIDDLE+12.5,2)),rng('y',-15.0,15.0))+' '+setv('TreadZone','(select (> x %.2f) 1 (select (< x %.2f) 3 2))'%(MIDDLE+4,MIDDLE-4))+'))'
     fn(car,'AimTreadGauge',setv('TreadZone',0)+'(if '+AND(lift,near)+' (if '+g('TreadEquipped')+' '+aim+') (else '+setv('TreadEquipped','false')+'))')
     def reading(n):return choose(eq(n,0),q('--'),num(n))
     slip=cat(q('FRONT RIGHT  |  VIN '),g('TrueVIN'),q('   Outer '),reading('TreadOuter'),q('   Center '),reading('TreadCenter'),q('   Inner '),reading('TreadInner'),q(' mm'),choose(g('TreadFiled'),choose(g('TreadFailed'),q('   FAIL'),q('   PASS')),q('   Partial')))
