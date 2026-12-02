@@ -15,7 +15,7 @@ BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
 PLAYER = "/Game/FirstPerson/Blueprints/BP_FirstPersonCharacter"
 DIR = "/Game/InspectionStation/Tread/Gauge"
 PARTS = ("GaugeGrip", "GaugeStem", "GaugeFoot", "GaugeProbe")
-SEGMENTS = tuple("GaugeSeg" + k for k in "ABCDEFG")  # the display's first digit, lit by the HUD
+SEGMENTS = tuple("GaugeSeg" + k for k in "ABCDEFG") + ("GaugeDigits",)  # the reading, lit by the HUD
 # The foot's top, in the camera's space; the face turned a little towards the eye, the probe tipped up at the tyre.
 AT, POSE = u.Vector(27.0, 9.5, -3.2), u.Rotator(roll=-6.0, pitch=-10.0, yaw=-16.0)
 LOOK = {"GaugeBody": ((0.018, 0.019, 0.021), 0.55, 0.0, 0.0), "GaugeShell": ((0.78, 0.42, 0.02), 0.42, 0.0, 0.0),

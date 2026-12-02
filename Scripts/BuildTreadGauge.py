@@ -210,9 +210,14 @@ body+=' (bind inspector (Actor|GetActorOfClass :ActorClass "'+playerpath+'.BP_Fi
 seen='(select (== zone 1) '+field('TreadOuter')+' (select (== zone 2) '+field('TreadCenter')+' (select (== zone 3) '+field('TreadInner')+' 0)))'
 body+=' (bind zone '+field('TreadZone')+') (bind seen '+seen+') (if (> seen 0) '+setv('GaugeReading','seen')+') (if (== (+ '+field('TreadOuter')+' (+ '+field('TreadCenter')+' '+field('TreadInner')+')) 0) '+setv('GaugeReading',0)+')'
 LCD={'A':'02356789','B':'01234789','C':'013456789','D':'0235689','E':'0268','F':'045689','G':'2345689'}
+# Each measurement blanks the reading for a moment, as a real gauge does, so a repeat value still shows it was taken.
+now='(Utilities|Time|GetGameTimeInSeconds)'
+body+=' (if '+AND(key('N'),'(> zone 0)')+' '+setv('GaugeFlashUntil','(+ '+now+' 0.25)')+') (bind lit '+AND('draw','(>= '+now+' '+g('GaugeFlashUntil')+')')+')'
+body+=' (Rendering|SetVisibility :self (Class|BPFirstPersonCharacter|GetGaugeDigits :self inspector) :bNewVisibility lit)'
 for k,digits in LCD.items():
-    body+=' (Rendering|SetVisibility :self (Class|BPFirstPersonCharacter|GetGaugeSeg'+k+' :self inspector) :bNewVisibility '+AND('draw',OR(*(eq('GaugeReading',d) for d in digits)))+')'
-if 'GaugeReading' not in B.list_variables(hud):B.add_variable(hud,'GaugeReading','int')
+    body+=' (Rendering|SetVisibility :self (Class|BPFirstPersonCharacter|GetGaugeSeg'+k+' :self inspector) :bNewVisibility '+AND('lit',OR(*(eq('GaugeReading',d) for d in digits)))+')'
+for n,t in (('GaugeReading','int'),('GaugeFlashUntil','float')):
+    if n not in B.list_variables(hud):B.add_variable(hud,n,t)
 fn(hud,'UpdateTreadGauge',body);compile_bp(hud)
 after(hud,'EventGraph','UpdateBrakeReadout','UpdateTreadGauge');compile_bp(hud)
 for bp in ((hud,) if ui_only else (car,hud,player)):assert u.EditorAssetLibrary.save_loaded_asset(bp,False)

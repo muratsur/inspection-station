@@ -174,10 +174,10 @@ body.append(outline(rounded([(-1.55, -2.62), (1.55, -2.62), (1.55, -4.62), (-1.5
 GLASS = FACE - 0.085
 body.append(outline(rounded([(-1.32, -2.84), (1.32, -2.84), (1.32, -4.4), (-1.32, -4.4)], 0.08), GLASS, FACE, "GaugeLCD", 0.0))
 # Readings are whole millimetres, so ".00" is printed and only the first digit is live: a part per segment.
-for y in (-0.16, 0.4):
-    body += list(digit(SEGMENTS["0"], y, -4.16, 0.42, 0.95, GLASS).values())
+# The printed ".00" is its own part as well, so the whole reading can blink.
+fixed = [bar for y in (-0.16, 0.4) for bar in digit(SEGMENTS["0"], y, -4.16, 0.42, 0.95, GLASS).values()]
+fixed.append(block(GLASS - 0.012, GLASS, -0.42, -0.31, -4.16, -4.05, "GaugeInk"))
 units = digit("abcdefg", -1.0, -4.16, 0.42, 0.95, GLASS)
-body.append(block(GLASS - 0.012, GLASS, -0.42, -0.31, -4.16, -4.05, "GaugeInk"))
 body.append(text("mm", 1.12, -4.16, 0.3, GLASS - 0.006, "GaugeInk"))
 body.append(text("TREAD DEPTH", -0.28, -3.1, 0.2, GLASS - 0.006, "GaugeInk"))
 # buttons, with what they do printed under them
@@ -215,7 +215,7 @@ foot.append(turned([(0.0, -0.8), (0.62, -0.8), (0.62, 0.0), (0.3, 0.0), (0.3, -0
 probe = [turned([(0.0, -0.3), (0.16, -0.3), (0.16, 0.95), (0.13, 1.02), (0.13, 1.28), (0.05, 1.4), (0.01, 1.42)], "GaugeSteel", steps=24)]
 
 parts = [part("SM_GaugeGrip", body), part("SM_GaugeStem", stem), part("SM_GaugeFoot", foot), part("SM_GaugeProbe", probe)]
-parts += [part("SM_GaugeSeg" + k.upper(), [bar]) for k, bar in sorted(units.items())]
+parts += [part("SM_GaugeSeg" + k.upper(), [bar]) for k, bar in sorted(units.items())] + [part("SM_GaugeDigits", fixed)]
 for made in parts:
     made.data.transform(Matrix.Scale(CM, 4))
     bpy.ops.object.select_all(action="DESELECT")

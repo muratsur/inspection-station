@@ -22,9 +22,10 @@ review=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_saved_dir()))/
 review.mkdir(parents=True,exist_ok=True)
 u.EditorPythonScripting.set_keep_python_script_alive(True)
 case=step=sample=0
+flashed=0.0
 last=started=time.monotonic()
 def tick(dt):
-    global case,step,sample,last,vin,brakes,money,hub,aim
+    global case,step,sample,last,vin,brakes,money,hub,aim,flashed
     if time.monotonic()-last<.6:return
     try:
         if step==-1:
@@ -139,6 +140,11 @@ def tick(dt):
             parts={x.get_name():x for x in pawn.get_components_by_class(u.StaticMeshComponent)}
             lit=''.join(k for k in 'abcdefg' if parts['GaugeSeg'+k.upper()].is_visible())
             assert lit==LCD[want],('gauge display',want,lit)
+            assert parts['GaugeDigits'].is_visible(),'the .00 is out'
+            # Every measurement blinks the display, so a reading the same as the last still shows it was taken.
+            blink=h.get_editor_property('GaugeFlashUntil')
+            assert blink>flashed,('the display did not blink',blink,flashed)
+            flashed=blink
             if sample<2:
                 assert not p('TreadFiled')
                 sample+=1;step=7
