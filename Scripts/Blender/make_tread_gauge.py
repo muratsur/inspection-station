@@ -115,14 +115,14 @@ SEGMENTS = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "
             "8": "abcdefg", "9": "abcdfg"}
 
 
-def digit(char, y, z, w, h, x):
-    """A seven-segment LCD digit, lower left at (y, z)."""
+def digit(lit, y, z, w, h, x):
+    """The `lit` segments of a seven-segment LCD digit, lower left at (y, z), by letter."""
     t, g = w * 0.2, w * 0.05
     bars = {"a": (g + t / 2, h - t, w - g - t / 2, h), "d": (g + t / 2, 0, w - g - t / 2, t),
             "g": (g + t / 2, h / 2 - t / 2, w - g - t / 2, h / 2 + t / 2), "f": (0, h / 2 + g, t, h - t * 0.6),
             "b": (w - t, h / 2 + g, w, h - t * 0.6), "e": (0, t * 0.6, t, h / 2 - g), "c": (w - t, t * 0.6, w, h / 2 - g)}
-    return [block(x - 0.012, x, y + a, y + c, z + b, z + d, "GaugeInk") for k, (a, b, c, d) in bars.items()
-            if k in SEGMENTS[char]]
+    return {k: block(x - 0.012, x, y + a, y + c, z + b, z + d, "GaugeInk") for k, (a, b, c, d) in bars.items()
+            if k in lit}
 
 
 def text(words, y, z, size, x, look="GaugePrint", align="CENTER"):
@@ -150,7 +150,8 @@ def part(name, pieces):
     for p in pieces:
         p.select_set(True)
     bpy.context.view_layer.objects.active = pieces[0]
-    bpy.ops.object.join()
+    if len(pieces) > 1:
+        bpy.ops.object.join()
     made = bpy.context.view_layer.objects.active
     made.name = made.data.name = name
     made.matrix_world = Matrix.Identity(4)
@@ -172,8 +173,10 @@ body.append(outline(rounded([(-1.55, -2.62), (1.55, -2.62), (1.55, -4.62), (-1.5
                     "GaugeBody", 0.04, 2))
 GLASS = FACE - 0.085
 body.append(outline(rounded([(-1.32, -2.84), (1.32, -2.84), (1.32, -4.4), (-1.32, -4.4)], 0.08), GLASS, FACE, "GaugeLCD", 0.0))
-for char, y in (("0", -1.0), ("0", -0.16), ("0", 0.4)):
-    body += digit(char, y, -4.16, 0.42, 0.95, GLASS)
+# Readings are whole millimetres, so ".00" is printed and only the first digit is live: a part per segment.
+for y in (-0.16, 0.4):
+    body += list(digit(SEGMENTS["0"], y, -4.16, 0.42, 0.95, GLASS).values())
+units = digit("abcdefg", -1.0, -4.16, 0.42, 0.95, GLASS)
 body.append(block(GLASS - 0.012, GLASS, -0.42, -0.31, -4.16, -4.05, "GaugeInk"))
 body.append(text("mm", 1.12, -4.16, 0.3, GLASS - 0.006, "GaugeInk"))
 body.append(text("TREAD DEPTH", -0.28, -3.1, 0.2, GLASS - 0.006, "GaugeInk"))
@@ -212,6 +215,7 @@ foot.append(turned([(0.0, -0.8), (0.62, -0.8), (0.62, 0.0), (0.3, 0.0), (0.3, -0
 probe = [turned([(0.0, -0.3), (0.16, -0.3), (0.16, 0.95), (0.13, 1.02), (0.13, 1.28), (0.05, 1.4), (0.01, 1.42)], "GaugeSteel", steps=24)]
 
 parts = [part("SM_GaugeGrip", body), part("SM_GaugeStem", stem), part("SM_GaugeFoot", foot), part("SM_GaugeProbe", probe)]
+parts += [part("SM_GaugeSeg" + k.upper(), [bar]) for k, bar in sorted(units.items())]
 for made in parts:
     made.data.transform(Matrix.Scale(CM, 4))
     bpy.ops.object.select_all(action="DESELECT")

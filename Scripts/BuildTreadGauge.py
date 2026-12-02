@@ -46,6 +46,7 @@ def g(n):return '(Variables|Default|Get'+n+')'
 def setv(n,v):return '(Variables|Default|Set'+n+' '+str(v)+')'
 def eq(n,v):return '(== '+g(n)+' '+str(v)+')'
 def AND(*p):return p[0] if len(p)==1 else '(and '+p[0]+' '+AND(*p[1:])+')'
+def OR(*p):return p[0] if len(p)==1 else '(or '+p[0]+' '+OR(*p[1:])+')'
 def rng(v,l,h):return AND('(> '+v+' '+str(l)+')','(< '+v+' '+str(h)+')')
 def call(n):return '(CallFunction|'+n+')'
 def cat(*p):return p[0] if len(p)==1 else '(Utilities|String|Append '+p[0]+' '+cat(*p[1:])+')'
@@ -205,6 +206,13 @@ prompt=vis('TreadPrompt','HitTestInvisible')
 body=bind+' (if '+AND(ready,'(> '+field('TreadRoute')+' 0)')+' '+prompt+label('TreadPrompt',q('Moving to the service lift. Stand clear of the driving lane.'))+' (elif '+AND(enabled,atLift)+' '+prompt+label('TreadPrompt',instructions)+pressed('M','EquipTreadGauge')+pressed('N','MeasureTread')+pressed('H','HoldForTread')+' (elif '+AND(enabled,'(== '+field('LaneX')+' 150.0)','(== '+field('BrakeStage')+' 2)')+' '+prompt+label('TreadPrompt',q('L   Send this SUV to the tread inspection lift'))+pressed('L','TransferToTreadLift')+' (else '+vis('TreadPrompt','Collapsed')+'))))'
 body+=' (if '+AND(ready,g('ClipboardOpen'),'(or '+moved+' (> (+ '+field('TreadOuter')+' (+ '+field('TreadCenter')+' '+field('TreadInner')+')) 0))')+' '+vis('TreadPaper','HitTestInvisible')+label('TreadPaperFront',field('TreadSlip'))+label('TreadPaperBrakes',choose(moved,field('BrakeSlip'),q('')))+' (if '+AND(nearby,field('TreadFailed'),'(not '+g('InterviewOpen')+')')+' '+pressed('H','HoldForTread')+') (else '+vis('TreadPaper','Collapsed')+'))'
 body+=' (bind inspector (Actor|GetActorOfClass :ActorClass "'+playerpath+'.BP_FirstPersonCharacter_C")) (bind draw '+AND(enabled,field('TreadEquipped'))+') (if (!= draw '+g('GaugeShown')+') '+setv('GaugeShown','draw')+' (if draw (Class|BPFirstPersonCharacter|DrawDepthGauge :self inspector) (else (Class|BPFirstPersonCharacter|StowDepthGauge :self inspector))))'
+# The gauge's display holds the last groove measured, shown again on aiming back at it; it clears with the case.
+seen='(select (== zone 1) '+field('TreadOuter')+' (select (== zone 2) '+field('TreadCenter')+' (select (== zone 3) '+field('TreadInner')+' 0)))'
+body+=' (bind zone '+field('TreadZone')+') (bind seen '+seen+') (if (> seen 0) '+setv('GaugeReading','seen')+') (if (== (+ '+field('TreadOuter')+' (+ '+field('TreadCenter')+' '+field('TreadInner')+')) 0) '+setv('GaugeReading',0)+')'
+LCD={'A':'02356789','B':'01234789','C':'013456789','D':'0235689','E':'0268','F':'045689','G':'2345689'}
+for k,digits in LCD.items():
+    body+=' (Rendering|SetVisibility :self (Class|BPFirstPersonCharacter|GetGaugeSeg'+k+' :self inspector) :bNewVisibility '+AND('draw',OR(*(eq('GaugeReading',d) for d in digits)))+')'
+if 'GaugeReading' not in B.list_variables(hud):B.add_variable(hud,'GaugeReading','int')
 fn(hud,'UpdateTreadGauge',body);compile_bp(hud)
 after(hud,'EventGraph','UpdateBrakeReadout','UpdateTreadGauge');compile_bp(hud)
 for bp in ((hud,) if ui_only else (car,hud,player)):assert u.EditorAssetLibrary.save_loaded_asset(bp,False)

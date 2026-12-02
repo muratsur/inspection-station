@@ -15,6 +15,7 @@ BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
 PLAYER = "/Game/FirstPerson/Blueprints/BP_FirstPersonCharacter"
 DIR = "/Game/InspectionStation/Tread/Gauge"
 PARTS = ("GaugeGrip", "GaugeStem", "GaugeFoot", "GaugeProbe")
+SEGMENTS = tuple("GaugeSeg" + k for k in "ABCDEFG")  # the display's first digit, lit by the HUD
 # The foot's top, in the camera's space; the face turned a little towards the eye, the probe tipped up at the tyre.
 AT, POSE = u.Vector(27.0, 9.5, -3.2), u.Rotator(roll=-6.0, pitch=-10.0, yaw=-16.0)
 LOOK = {"GaugeBody": ((0.018, 0.019, 0.021), 0.55, 0.0, 0.0), "GaugeShell": ((0.78, 0.42, 0.02), 0.42, 0.0, 0.0),
@@ -71,7 +72,7 @@ assert "GAUGE_DONE" in made.stdout, made.stdout[-2000:] + made.stderr[-2000:]
 print("\n".join(line for line in made.stdout.splitlines() if line.startswith("GAUGE_PART")))
 
 tasks = []
-for name in PARTS:
+for name in PARTS + SEGMENTS:
     task = u.AssetImportTask()
     task.filename, task.destination_path = str(folder / ("SM_%s.fbx" % name)), DIR
     task.automated, task.replace_existing, task.save = True, True, True
@@ -79,7 +80,7 @@ for name in PARTS:
 u.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
 looks = {name: instance(name) for name in LOOK}
 meshes = {}
-for name in PARTS:
+for name in PARTS + SEGMENTS:
     mesh = u.load_asset("%s/SM_%s" % (DIR, name))
     assert mesh, name
     slots = list(mesh.static_materials)
@@ -102,9 +103,25 @@ for path in ASSETS.list_assets(DIR, recursive=False):
 player = u.load_asset(PLAYER)
 sub, lib = u.get_engine_subsystem(u.SubobjectDataSubsystem), u.SubobjectDataBlueprintFunctionLibrary
 handles = {str(lib.get_variable_name(lib.get_data(h))): h for h in sub.k2_gather_subobject_data_for_blueprint(player)}
-for name in PARTS:
+for name in SEGMENTS:
+    if name not in handles:
+        handle, reason = sub.add_new_subobject(u.AddNewSubobjectParams(
+            parent_handle=handles["GaugeGrip"], new_class=u.StaticMeshComponent, blueprint_context=player))
+        assert lib.is_handle_valid(handle) and sub.rename_subobject(handle, name), reason
+        handles[name] = handle
+for name in PARTS + SEGMENTS:
     comp = lib.get_object(lib.get_data(handles[name]))
     comp.modify()
+    if name in SEGMENTS:  # in the grip's own space, unlit until there is a reading
+        comp.set_static_mesh(meshes[name])
+        comp.set_editor_property("override_materials", [])
+        comp.set_editor_property("visible", False)
+        comp.set_editor_property("cast_shadow", False)
+        comp.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
+        for key, value in (("relative_location", u.Vector(0, 0, 0)), ("relative_rotation", u.Rotator()),
+                           ("relative_scale3d", u.Vector(1, 1, 1))):
+            comp.set_editor_property(key, value)
+        continue
     comp.set_static_mesh(meshes[name])
     comp.set_editor_property("override_materials", [])
     comp.set_editor_property("relative_location", AT)

@@ -7,6 +7,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from tread_geometry import measured
 tread={v:measured(v) for v in (1,2)}
 print('TREAD_MEASURED',tread)
+LCD={1:'bc',5:'acdfg',6:'acdefg'}  # the segments of the gauge's first digit
 
 carbp=u.load_asset('/Game/InspectionStation/Blueprints/BP_InspectableCar')
 hudbp=u.load_asset('/Game/InspectionStation/UI/WBP_HUD')
@@ -132,7 +133,12 @@ def tick(dt):
                 return
             key('N')
         elif step==10:
-            assert p(['TreadOuter','TreadCenter','TreadInner'][sample])==[6,5,(5 if case==1 else 1)][sample],p('TreadSlip')
+            want=[6,5,(5 if case==1 else 1)][sample]
+            assert p(['TreadOuter','TreadCenter','TreadInner'][sample])==want,p('TreadSlip')
+            # and the gauge in the hand shows it
+            parts={x.get_name():x for x in pawn.get_components_by_class(u.StaticMeshComponent)}
+            lit=''.join(k for k in 'abcdefg' if parts['GaugeSeg'+k.upper()].is_visible())
+            assert lit==LCD[want],('gauge display',want,lit)
             if sample<2:
                 assert not p('TreadFiled')
                 sample+=1;step=7
