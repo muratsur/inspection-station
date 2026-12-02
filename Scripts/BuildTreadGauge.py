@@ -147,9 +147,11 @@ if not ui_only:
             assert lib.is_handle_valid(h) and sub.rename_subobject(h,name),(name,reason)
             handles[name]=h
         obj=lib.get_object(lib.get_data(handles[name]));obj.modify()
-        obj.set_static_mesh(u.load_asset('/Engine/BasicShapes/Cube'));obj.set_material(0,material)
-        obj.set_editor_property('relative_location',u.Vector(*loc))
-        obj.set_editor_property('relative_scale3d',u.Vector(*(v/100 for v in size)))
+        # The model and its place in the hand come from Scripts/BuildGaugeModel.py.
+        if not obj.static_mesh:
+            obj.set_static_mesh(u.load_asset('/Engine/BasicShapes/Cube'));obj.set_material(0,material)
+            obj.set_editor_property('relative_location',u.Vector(*loc))
+            obj.set_editor_property('relative_scale3d',u.Vector(*(v/100 for v in size)))
         obj.set_editor_property('visible',False)
         obj.set_editor_property('cast_shadow',False)
         obj.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
