@@ -1,0 +1,67 @@
+INSPECTION STATION - playtest build
+
+Thank you for trying this. It is an early build of a game still in development,
+so expect rough edges.
+
+You are an inspector at a vehicle inspection garage. Cars come in. You decide
+what happens to them.
+
+
+WHAT I AM ASKING
+
+1. Play for as long as you would naturally play. 20 to 40 minutes is ideal, but
+   stop whenever you would stop on your own: when you stop is useful to know too.
+2. Please do not look anything up or ask anyone how to play. If you get stuck or
+   confused, that is exactly what I need to find out. Make a note of it and carry
+   on, or stop.
+3. Afterwards, fill in FEEDBACK.txt and send it back with the game's logs
+   (see "When you are done" below).
+
+
+YOUR PC
+
+- Windows 10 or 11, 64-bit, keyboard and mouse.
+- A recent gaming graphics card with DirectX 12. 8 GB of video memory is
+  recommended.
+- About 12 GB of free disk space (the zip plus the unzipped game).
+
+
+STARTING THE GAME
+
+1. Unzip the whole folder somewhere, for example your Desktop. Do not run the
+   game from inside the zip.
+2. Open the folder and double-click InspectionStation.exe.
+3. If Windows says "Windows protected your PC", click "More info", then
+   "Run anyway". The game is not signed yet, which is normal for a test build.
+4. If you get an error about VCRUNTIME140.dll or MSVCP140.dll, install
+   Microsoft's Visual C++ Redistributable, then try again:
+   https://aka.ms/vs/17/release/vc_redist.x64.exe
+5. The first launch is slow: nothing may appear for a minute or two while
+   Windows checks the new files and the game gets ready. Please wait, and do
+   not double-click it again. Later launches are much faster.
+
+To quit at any time, press Alt+F4.
+
+
+RECORDING (OPTIONAL, VERY HELPFUL)
+
+Windows has a built-in recorder. While the game is running, press Win+Alt+R to
+start recording and Win+Alt+R again to stop. Videos are saved in your
+Videos\Captures folder. If you are comfortable with it, think out loud while you
+play.
+
+
+WHEN YOU ARE DONE
+
+1. Open FEEDBACK.txt (in this folder) and write your answers under each question.
+2. Zip up the folder InspectionStation\Saved inside the game folder (it holds
+   the game's logs) together with FEEDBACK.txt, and send it to the person who
+   gave you the game. Add your recording too if you made one (it may be big; a
+   share link is fine).
+
+What the logs contain: what happened in the game (for example when each car was
+judged and what you decided), your Windows version, processor, graphics card and
+memory size, and folder paths on your PC (which can include your Windows user
+name). Nothing else. You can delete the game folder afterwards.
+
+Thanks!
